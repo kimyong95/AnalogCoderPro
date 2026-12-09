@@ -149,7 +149,7 @@ class SizingTests(unittest.TestCase):
             for node in tree.body
             if isinstance(node, ast.FunctionDef) and node.name == "sampling_options"
         )
-        namespace = {}
+        namespace = {"args": types.SimpleNamespace(max_tokens=8192)}
         exec(
             compile(ast.Module(body=[function], type_ignores=[]), "run.py", "exec"),
             namespace,
@@ -157,7 +157,7 @@ class SizingTests(unittest.TestCase):
         options = namespace["sampling_options"]
         for model in ("gpt-5-mini", "gpt-5-mini-2025-08-07", "gpt-5", "gpt-5.2"):
             self.assertEqual(options(model, 0.8), {})
-        self.assertEqual(options("gpt-4.1", 0.8), {"temperature": 0.8})
+        self.assertEqual(options("gpt-4.1", 0.8), {"temperature": 0.8, "max_tokens": 8192})
 
     def test_generation_launches_canonical_optimizer_with_same_python(self):
         # Load only the function under test: importing run.py would parse CLI
@@ -179,6 +179,7 @@ class SizingTests(unittest.TestCase):
             "args": types.SimpleNamespace(
                 model="test-model",
                 temperature=0.5,
+                max_tokens=8192,
                 sizing_runs=2,
                 sizing_trials=3,
                 sizing_jobs=1,

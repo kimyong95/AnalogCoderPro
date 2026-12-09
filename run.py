@@ -33,6 +33,7 @@ parser.add_argument("--sizing-trials", type=int, default=1000)
 parser.add_argument("--sizing-jobs", type=int, default=16)
 parser.add_argument("--sizing-runs", type=int, default=1)
 parser.add_argument("--log_dir", type=str, default="logs", help="Directory holding each model's results")
+parser.add_argument("--max_tokens", type=int, default=8192, help="Bound on each response's tokens")
 
 args = parser.parse_args()
 if min(args.sizing_trials, args.sizing_jobs, args.sizing_runs) < 1:
@@ -99,7 +100,7 @@ def sampling_options(model, temperature):
     """Omit sampling parameters unsupported by GPT-5 reasoning defaults."""
     if model.lower().startswith("gpt-5"):
         return {}
-    return {"temperature": temperature}
+    return {"temperature": temperature, "max_tokens": args.max_tokens}
 
 
 def encode_image(image_path):
