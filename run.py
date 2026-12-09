@@ -828,11 +828,17 @@ def optimize_code(code_path, task_id, task_type, task):
         
     optimizer_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                   "optimize", "circuit_optimizer_helper.py")
-    subprocess.run([
-        sys.executable, optimizer_path, os.path.abspath(answer_code_path), target,
-        str(args.sizing_runs), "--n-trials", str(args.sizing_trials),
-        "--n-jobs", str(args.sizing_jobs),
-    ], check=True)
+    try:
+        subprocess.run([
+            sys.executable, optimizer_path, os.path.abspath(answer_code_path), target,
+            str(args.sizing_runs), "--n-trials", str(args.sizing_trials),
+            "--n-jobs", str(args.sizing_jobs),
+        ], check=True)
+    except subprocess.CalledProcessError as error:
+        # A rejected sizing fails this attempt only; the remaining attempts still run.
+        with open(answer_code_path.replace("_optimize.py", "_sizing_failed.txt"), "w") as f:
+            f.write(f"Status: Sizing failed (exit status {error.returncode})\n")
+        print(f"Sizing failed with exit status {error.returncode}: {answer_code_path}")
 
     
 
