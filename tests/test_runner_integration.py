@@ -151,7 +151,7 @@ assert len(client.requests) == 2, "Expected topology and parameterization reques
                     timeout=120,
                 )
                 self.assertEqual(result.returncode, 0, result.stdout[-12000:])
-                output = directory / f"gpt-5-mini_no_vlm/p{task_id}/0"
+                output = directory / f"logs/gpt-5-mini_no_vlm/p{task_id}/0"
                 summary = output / f"p{task_id}_0_0_multi_run_summary.json"
                 self.assertTrue(summary.exists(), result.stdout[-12000:])
                 data = json.loads(summary.read_text())

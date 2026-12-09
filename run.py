@@ -32,6 +32,7 @@ parser.add_argument("--base_url", type=str, default=None, help="API base URL (or
 parser.add_argument("--sizing-trials", type=int, default=1000)
 parser.add_argument("--sizing-jobs", type=int, default=16)
 parser.add_argument("--sizing-runs", type=int, default=1)
+parser.add_argument("--log_dir", type=str, default="logs", help="Directory holding each model's results")
 
 args = parser.parse_args()
 if min(args.sizing_trials, args.sizing_jobs, args.sizing_runs) < 1:
@@ -982,11 +983,8 @@ def work(task, input, output, task_id, it, background, task_type, flog = None,
     if args.no_tool:
         model_dir += "_no_tool"
     
-    if not os.path.exists(model_dir):
-        try:
-            os.mkdir(model_dir)
-        except:
-            pass
+    model_dir = os.path.join(args.log_dir, model_dir)
+    os.makedirs(model_dir, exist_ok=True)
     if not os.path.exists('{}/p{}'.format(model_dir, task_id)):
         try:
             os.mkdir('{}/p{}'.format(model_dir, task_id))
