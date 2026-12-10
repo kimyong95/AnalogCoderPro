@@ -770,6 +770,7 @@ def parse_model_params(params_str):
 
 
 def optimize_code(code_path, task_id, task_type, task):
+    """Sizes a topology; returns False if its sizing space is rejected."""
     code = ""
     with open(code_path, 'r') as f:
         lines = f.readlines()
@@ -840,6 +841,8 @@ def optimize_code(code_path, task_id, task_type, task):
         with open(answer_code_path.replace("_optimize.py", "_sizing_failed.txt"), "w") as f:
             f.write(f"Status: Sizing failed (exit status {error.returncode})\n")
         print(f"Sizing failed with exit status {error.returncode}: {answer_code_path}")
+        return False
+    return True
 
     
 
@@ -852,6 +855,7 @@ def work(task, input, output, task_id, it, background, task_type, flog = None,
     total_tokens = 0
     total_prompt_tokens = 0
     total_completion_tokens = 0
+    valid = False
 
     if task_type in complex_task_type:
         bias_voltage = 2.5
@@ -1162,7 +1166,7 @@ def work(task, input, output, task_id, it, background, task_type, flog = None,
                         
                         optimize_code_path = code_path.rsplit(".", 1)[0] + "_success.py"
                         if optimize:
-                            optimize_code(optimize_code_path, task_id, task_type, task)
+                            valid = optimize_code(optimize_code_path, task_id, task_type, task)
                         break
             else:
                 # complex task
@@ -1372,7 +1376,7 @@ def work(task, input, output, task_id, it, background, task_type, flog = None,
     print(f"Token info saved to: {final_token_summary_path}")
     print(f"================================\n")
 
-    return money_quota
+    return valid
 
 def get_retrieval(task, task_id):
     prompt = open('retrieval_prompt.md', 'r').read()
@@ -1418,12 +1422,15 @@ def main():
         circuit_id = row['Id']
         if circuit_id != args.task_id:
             continue
-        for it in range(args.num_of_done, args.num_per_task):
+        it = args.num_of_done
+        num_valid = 0
+        while num_valid < args.num_per_task:
             subcircuits = None
-            work(row['Circuit'], row['Input'].strip(), row['Output'].strip(), circuit_id, it,
+            num_valid += work(row['Circuit'], row['Input'].strip(), row['Output'].strip(), circuit_id, it,
                  None, row['Type'], None, money_quota=remaining_money,
                  subcircuits=subcircuits, normal_vout=row['Normal'], testbench=row['Testbench'],
                  optimize=circuit_id > 50)
+            it += 1
 
 
 if __name__ == "__main__":
